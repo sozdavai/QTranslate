@@ -55,7 +55,7 @@ The project is licensed under the GNU General Public License, version 3 or later
 | Build | MSVC 2022, Qt 6.12 | GCC/Clang, Qt 6.5+ (trixie 6.8.2, Astra 6.10.2), CMake |
 | UI | Qt Widgets, tray | Qt Widgets, StatusNotifierItem/AppIndicator |
 | Hotkeys | `RegisterHotKey` | X11 `XGrabKey`; Wayland — the `GlobalShortcuts` portal or CLI + desktop shortcuts |
-| Selection capture | `SendInput` Ctrl+C + clipboard | X11 XTest; Wayland — the user copies manually |
+| Selection capture | `SendInput` copy shortcut + clipboard | X11 XTest; Wayland — the user copies manually |
 | Pasting the translation | `SendInput` Ctrl+V | X11 XTest; Wayland — not reliably available |
 | Text checking | LanguageTool `v2/check` over HTTPS, opt-in, no credentials | the same LanguageTool HTTP service |
 | Autostart | `Run` registry key | XDG autostart |
@@ -272,7 +272,7 @@ qtranslate/
 │   │   ├── sessiontype.h             X11 vs Wayland session detection
 │   │   ├── portalshortcut.h          shared (sa{sv}) D-Bus type
 │   │   ├── selectiongrabber.h
-│   │   ├── selectiongrabber_win.cpp  SendInput Ctrl+C
+│   │   ├── selectiongrabber_win.cpp  SendInput copy shortcut
 │   │   ├── selectiongrabber_linux.cpp XTest/clipboard; Wayland clipboard read
 │   │   ├── autostart.h
 │   │   ├── autostart_win.cpp         HKCU Run
@@ -615,8 +615,7 @@ Default settings:
 
 ### 4.4. Selected text capture — `SelectionGrabber`
 
-Windows has no system-wide "selection", so the text is obtained through the clipboard: we simulate
-Ctrl+C in the active window and read the result.
+Windows selection capture sends a copy shortcut to the foreground window and reads the clipboard.
 
 ```cpp
 class SelectionGrabber : public QObject {
@@ -640,7 +639,11 @@ Algorithm (a state machine on `QTimer`, no blocking):
 2. **Clipboard snapshot.** Copy all formats of the current `QMimeData` (only if "restore clipboard
    after copying the selection" is enabled, enabled by default). Remember
    `GetClipboardSequenceNumber()`.
-3. **Ctrl+C.** `SendInput` with the sequence Ctrl↓ C↓ C↑ Ctrl↑.
+3. **Copy.** Look up the executable image of the foreground window's owning process. When
+   `app/herdrCopyWithShift` is enabled and the image basename matches `herdr-app.exe` case
+   insensitively, send Ctrl↓ Shift↓ C↓ C↑ Shift↑ Ctrl↑ in a single `SendInput` call. The default
+   chord for other windows or an unresolved process image is Ctrl↓ C↓ C↑ Ctrl↑. If the foreground
+   window disappears or changes during lookup, cancel the copy.
 4. **Waiting for a change.** Every 10 ms compare `GetClipboardSequenceNumber()` with the remembered
    one, at most 400 ms. If it did not change, there is no selection, `cb("")`.
 5. **Reading.** `CF_UNICODETEXT` is read directly through WinAPI, not through `QClipboard`: after the
@@ -657,7 +660,7 @@ Limitations (to be described in the help):
 - **UIPI.** A normal process cannot send input to the window of a process running as administrator.
   Selection in such windows is not captured; `SendInput` silently does nothing.
 - Programs where Ctrl+C means something else (terminals — interrupt), or where copying is disabled.
-- The intermediate Ctrl+C is performed by the source program itself, without exclusion formats, so an
+- The copy is performed by the source program itself, without exclusion formats, so an
   entry may appear in the Win+V history. The formats in step 6 protect only the clipboard restore. The
   UI Automation strategy (§9.2) fully avoids this; until then the limitation is considered accepted.
 
@@ -1663,6 +1666,7 @@ File keys:
 | `app/startMinimized` | bool | `true` |
 | `app/uiLanguage` | string | `system` (`system`, `en`, `ru`, `es`, `de`, `fr`, `pt-BR`, `it`, `pl`, `uk`, `tr`, `zh-Hans`, `ja`, `ko`, `ar`, `hi`) |
 | `app/restoreClipboard` | bool | `true` |
+| `app/herdrCopyWithShift` | bool | `true` (Windows) |
 | `hotkeys/popup` | QKeySequence (portable text) | `Ctrl+Q` |
 | `hotkeys/replaceSelection` | QKeySequence | `Ctrl+Shift+Q` |
 | `hotkeys/mainWindow` | QKeySequence | `Ctrl+W` |
@@ -1960,7 +1964,7 @@ X11 is the full Linux target; Wayland is limited, as the table and the notes bel
 | Module | Windows (current) | Linux X11 (0.14.0) | Linux Wayland (0.14.0, limited) |
 |---|---|---|---|
 | Hotkeys | `RegisterHotKey` | `XGrabKey` via xcb/Xlib | the `org.freedesktop.portal.GlobalShortcuts` portal; if unavailable — CLI commands bound in the DE |
-| Selection capture | `SendInput` Ctrl+C | XTest + `QClipboard` | synthetic input is unavailable; the user copies manually |
+| Selection capture | `SendInput` copy shortcut | XTest + `QClipboard` | synthetic input is unavailable; the user copies manually |
 | Translation insertion | `SendInput` Ctrl+V | XTest Ctrl+V | not reliably available; the translation is put on the clipboard with a message (no synthetic input) |
 | Active window | `GetForegroundWindow` | `_NET_ACTIVE_WINDOW`/`XGetInputFocus` | no reliable API; "in-field" mode is not guaranteed |
 | Autostart | `Run` registry | `$XDG_CONFIG_HOME/autostart/qtranslate.desktop` | same |
@@ -2089,7 +2093,7 @@ User              HotkeyMgr     AppController     SelectionGrabber   Translation
     │                 ├─activated────► │ pos = cursor     │                 │               │
     │                 │                ├─grab()─────────► │ waiting for release │           │
     │                 │                │                  │ buffer snapshot │               │
-    │                 │                │                  │ SendInput Ctrl+C│               │
+    │                 │                │                  │ SendInput copy  │               │
     │                 │                │                  │ waiting for seq number │       │
     │                 │                │                  │ read, restore   │               │
     │                 │                │◄──cb(text)───────┤                 │               │

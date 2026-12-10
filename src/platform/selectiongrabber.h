@@ -10,7 +10,7 @@
 class QMimeData;
 
 // Grabs the text selected in the active application through the clipboard:
-// waits for the hotkey to be released, sends Ctrl+C, reads the result and
+// waits for the hotkey to be released, sends the copy shortcut, reads the result and
 // restores the previous clipboard contents (see doc/architecture.md, §4.4).
 // Windows uses SendInput (selectiongrabber_win.cpp); Linux uses XTest on X11
 // and the manually copied clipboard on Wayland (selectiongrabber_linux.cpp).
@@ -38,6 +38,10 @@ public:
     bool restoreClipboard() const { return m_restoreClipboard; }
     void setRestoreClipboard(bool restore) { m_restoreClipboard = restore; }
 
+#if defined(Q_OS_WIN)
+    void setHerdrCopyWithShift(bool enabled) { m_herdrCopyWithShift = enabled; }
+#endif
+
 private:
     enum class State { Idle, WaitingForRelease, WaitingForClipboard };
 
@@ -54,6 +58,10 @@ private:
     quint32 m_sequenceNumber = 0;
     int m_maxLength = 20000;
     bool m_restoreClipboard = true;
+
+#if defined(Q_OS_WIN)
+    bool m_herdrCopyWithShift = true;
+#endif
 
 #if defined(Q_OS_LINUX)
     struct LinuxState;

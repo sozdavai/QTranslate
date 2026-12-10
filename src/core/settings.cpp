@@ -487,6 +487,9 @@ void SettingsStore::load()
     loaded.general.restoreClipboard =
         settings.value(QStringLiteral("restoreClipboard"), loaded.general.restoreClipboard)
             .toBool();
+    loaded.general.herdrCopyWithShift =
+        settings.value(QStringLiteral("herdrCopyWithShift"), loaded.general.herdrCopyWithShift)
+            .toBool();
     settings.endGroup();
 
     settings.beginGroup(QStringLiteral("hotkeys"));
@@ -656,6 +659,7 @@ void SettingsStore::save(const AppSettings &settings)
     out.setValue(QStringLiteral("startMinimized"), normalized.general.startMinimized);
     out.setValue(QStringLiteral("uiLanguage"), normalized.general.uiLanguage);
     out.setValue(QStringLiteral("restoreClipboard"), normalized.general.restoreClipboard);
+    out.setValue(QStringLiteral("herdrCopyWithShift"), normalized.general.herdrCopyWithShift);
     out.endGroup();
 
     out.beginGroup(QStringLiteral("hotkeys"));

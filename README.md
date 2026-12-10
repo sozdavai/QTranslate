@@ -295,8 +295,11 @@ security policy's approval. To revoke it, run
   as too long instead of being split. The popup hotkey replaces a selection after confirmation; the second hotkey
   replaces it immediately. Undo depends on the other application, and a changed foreground window
   falls back to copying the corrected text to the clipboard.
-- The intermediate `Ctrl+C` used to grab a selection may appear in the Windows clipboard history
-  (`Win+V`); the original clipboard contents are restored. This is Windows-specific.
+- On Windows, selection capture sends `Ctrl+C` by default and `Ctrl+Shift+C` when Herdr Desktop
+  (`herdr-app.exe`) is in the foreground. To disable the Herdr override, exit QTranslate, set
+  `herdrCopyWithShift=false` under `[app]` in `qtranslate.ini`, then restart QTranslate.
+  The captured selection may appear in Windows clipboard history (`Win+V`) even when clipboard
+  restoration is enabled.
 - The installer is not code-signed yet.
 - The Hindi interface is translated, but Qt 6.12 has no Hindi catalog, so standard Qt dialogs
   remain English.

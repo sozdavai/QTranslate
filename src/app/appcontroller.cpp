@@ -335,6 +335,9 @@ void AppController::createHotkeys()
     m_grabber = new SelectionGrabber(this);
     m_grabber->setMaxLength(m_translations->maxLength());
     m_grabber->setRestoreClipboard(settings.general.restoreClipboard);
+#if defined(Q_OS_WIN)
+    m_grabber->setHerdrCopyWithShift(settings.general.herdrCopyWithShift);
+#endif
 
     connect(m_hotkeys, &HotkeyManager::activated, this, [this](HotkeyAction action) {
         switch (action) {
@@ -636,6 +639,9 @@ void AppController::applySettings(const AppSettings &oldSettings,
 
     if (oldSettings.general.restoreClipboard != newSettings.general.restoreClipboard)
         m_grabber->setRestoreClipboard(newSettings.general.restoreClipboard);
+#if defined(Q_OS_WIN)
+    m_grabber->setHerdrCopyWithShift(newSettings.general.herdrCopyWithShift);
+#endif
 
     if (oldSettings.translation.maxLength != newSettings.translation.maxLength) {
         m_translations->setMaxLength(newSettings.translation.maxLength);

@@ -15,6 +15,7 @@ struct GeneralSettings
     bool startMinimized = true;
     QString uiLanguage = QStringLiteral("system"); // used by the localization stage
     bool restoreClipboard = true;
+    bool herdrCopyWithShift = true; // Windows selection capture
 };
 
 struct HotkeySettings

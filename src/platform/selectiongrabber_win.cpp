@@ -1,4 +1,5 @@
 #include "platform/selectiongrabber.h"
+#include "platform/selectioncopy_win.h"
 
 #include <QClipboard>
 #include <QGuiApplication>
@@ -6,9 +7,37 @@
 #include <QMimeData>
 #include <QStringList>
 
-#include <windows.h>
-
 Q_LOGGING_CATEGORY(lcGrab, "qtranslate.grab", QtWarningMsg)
+
+namespace SelectionCopy {
+
+bool isHerdrDesktop(QStringView imagePath)
+{
+    const QStringView executable = imagePath.mid(imagePath.lastIndexOf(u'\\') + 1);
+    return executable.compare(u"herdr-app.exe", Qt::CaseInsensitive) == 0;
+}
+
+Keys copyKeys(bool withShift)
+{
+    Keys keys;
+    const auto append = [&keys](WORD key, DWORD flags) {
+        INPUT &input = keys.events[keys.count++];
+        input.type = INPUT_KEYBOARD;
+        input.ki.wVk = key;
+        input.ki.dwFlags = flags;
+    };
+    append(VK_CONTROL, 0);
+    if (withShift)
+        append(VK_SHIFT, 0);
+    append('C', 0);
+    append('C', KEYEVENTF_KEYUP);
+    if (withShift)
+        append(VK_SHIFT, KEYEVENTF_KEYUP);
+    append(VK_CONTROL, KEYEVENTF_KEYUP);
+    return keys;
+}
+
+} // namespace SelectionCopy
 
 namespace {
 
@@ -46,20 +75,21 @@ void releaseModifiers()
     }
 }
 
-bool sendCopy()
+bool isHerdrWindow(HWND window)
 {
-    INPUT inputs[4] = {};
-    for (INPUT &input : inputs) {
-        input.type = INPUT_KEYBOARD;
-        input.ki.wVk = VK_CONTROL;
-    }
-    // Ctrl down, C down, C up, Ctrl up. The last three entries override wVk.
-    inputs[1].ki.wVk = 'C';
-    inputs[2].ki.wVk = 'C';
-    inputs[2].ki.dwFlags = KEYEVENTF_KEYUP;
-    inputs[3].ki.dwFlags = KEYEVENTF_KEYUP;
+    DWORD processId = 0;
+    if (!GetWindowThreadProcessId(window, &processId))
+        return false;
 
-    return SendInput(4, inputs, sizeof(INPUT)) == 4;
+    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
+    if (!process)
+        return false;
+
+    wchar_t imagePath[32768]; // Win32 extended-length path, including the terminator.
+    DWORD length = DWORD(sizeof(imagePath) / sizeof(imagePath[0]));
+    const BOOL found = QueryFullProcessImageNameW(process, 0, imagePath, &length);
+    CloseHandle(process);
+    return found && SelectionCopy::isHerdrDesktop(QStringView(imagePath, length));
 }
 
 std::unique_ptr<QMimeData> snapshotClipboard()
@@ -209,9 +239,16 @@ void SelectionGrabber::startCopy()
 {
     if (m_restoreClipboard)
         m_snapshot = snapshotClipboard();
-    m_sequenceNumber = GetClipboardSequenceNumber();
 
-    if (!sendCopy()) {
+    const HWND window = GetForegroundWindow();
+    auto keys = SelectionCopy::copyKeys(m_herdrCopyWithShift && isHerdrWindow(window));
+    m_sequenceNumber = GetClipboardSequenceNumber();
+    if (!window || GetForegroundWindow() != window) {
+        finish(QString());
+        return;
+    }
+
+    if (SendInput(keys.count, keys.events, sizeof(INPUT)) != keys.count) {
         qCWarning(lcGrab) << "SendInput failed:" << int(GetLastError());
         finish(QString());
         return;
@@ -243,7 +280,7 @@ void SelectionGrabber::restoreClipboardData()
         return;
     }
 
-    // Keep the synthetic Ctrl+C out of clipboard history and clipboard
+    // Keep the restore out of clipboard history and clipboard
     // managers as far as Windows allows it (see the stage 3 notes in
     // doc/roadmap/qtranslate/legacy-plan.md).
     m_snapshot->setData(QStringLiteral("ExcludeClipboardContentFromMonitorProcessing"),

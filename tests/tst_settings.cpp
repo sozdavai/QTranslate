@@ -103,6 +103,7 @@ private slots:
         QVERIFY(!settings.general.autostart);
         QVERIFY(settings.general.startMinimized);
         QVERIFY(settings.general.restoreClipboard);
+        QVERIFY(settings.general.herdrCopyWithShift);
         QCOMPARE(settings.general.uiLanguage, QStringLiteral("system"));
 
         QCOMPARE(settings.hotkeys.popup, QKeySequence(Qt::CTRL | Qt::Key_Q));
@@ -290,6 +291,7 @@ private slots:
         settings.general.startMinimized = false;
         settings.general.uiLanguage = QStringLiteral("ru");
         settings.general.restoreClipboard = false;
+        settings.general.herdrCopyWithShift = false;
 
         settings.hotkeys.popup = QKeySequence(QStringLiteral("Ctrl+Alt+T"));
         settings.hotkeys.replaceSelection = QKeySequence(QStringLiteral("Ctrl+Alt+R"));
@@ -345,6 +347,7 @@ private slots:
         QCOMPARE(result.general.startMinimized, false);
         QCOMPARE(result.general.uiLanguage, QStringLiteral("ru"));
         QCOMPARE(result.general.restoreClipboard, false);
+        QCOMPARE(result.general.herdrCopyWithShift, false);
 
         QCOMPARE(result.hotkeys.popup, QKeySequence(QStringLiteral("Ctrl+Alt+T")));
         QCOMPARE(result.hotkeys.replaceSelection,

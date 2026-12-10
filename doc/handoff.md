@@ -1,5 +1,14 @@
 # Handoff: work state
 
+## Herdr Desktop copy shortcut
+
+Windows selection capture now uses Ctrl+Shift+C when the foreground window belongs to
+`herdr-app.exe`, the executable named by [Herdr's Windows installer](https://github.com/herdrdev/herdr-app/blob/master/distribution/install.ps1).
+The `app/herdrCopyWithShift` setting defaults to true. The local changes include Windows key
+sequence and process-name tests plus a settings round-trip check. `git diff --check` passed.
+CMake, Ninja and Qt 6 were unavailable in the Linux workspace. Windows builds, automated tests,
+and live Herdr selection capture remain to be verified.
+
 Date: 2026-11-16. Repository: `/home/parsee/sync/mine/QTranslate`, branch `main`.
 
 The active roadmaps are [`roadmap/qtranslate/plan.md`](roadmap/qtranslate/plan.md) (next: the

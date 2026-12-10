@@ -116,6 +116,12 @@ if(WIN32)
     )
     target_link_libraries(tst_hotkeymanager PRIVATE user32)
 
+    qtranslate_add_test(tst_selectioncopy_win
+        ${PROJECT_SOURCE_DIR}/src/platform/selectiongrabber.h
+        ${PROJECT_SOURCE_DIR}/src/platform/selectiongrabber_win.cpp
+    )
+    target_link_libraries(tst_selectioncopy_win PRIVATE user32)
+
     qtranslate_add_test(tst_autostart
         ${PROJECT_SOURCE_DIR}/src/platform/autostart.h
         ${PROJECT_SOURCE_DIR}/src/platform/autostart_win.cpp
