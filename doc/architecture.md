@@ -644,6 +644,10 @@ Algorithm (a state machine on `QTimer`, no blocking):
    insensitively, send Ctrl↓ Shift↓ C↓ C↑ Shift↑ Ctrl↑ in a single `SendInput` call. The default
    chord for other windows or an unresolved process image is Ctrl↓ C↓ C↑ Ctrl↑. If the foreground
    window disappears or changes during lookup, cancel the copy.
+   Herdr's selection is a terminal highlight that the program behind it cannot see, and Herdr
+   clears it after copying. A paste would land at the program's cursor next to the original, so
+   translate-and-replace and both proofreading replace actions do not paste into a Herdr window
+   (`Platform::isHerdrWindow()`): the result goes to the clipboard with a message instead.
 4. **Waiting for a change.** Every 10 ms compare `GetClipboardSequenceNumber()` with the remembered
    one, at most 400 ms. If it did not change, there is no selection, `cb("")`.
 5. **Reading.** `CF_UNICODETEXT` is read directly through WinAPI, not through `QClipboard`: after the
@@ -2201,6 +2205,7 @@ A repeated call (`aboutToQuit`, session end) does nothing.
 | Checking provider not configured | `ProofreadingManager` before the request → `Auth` | The provider's configuration error or "The text checking provider is not configured." |
 | Checking quota / frequent requests / network | `LanguageToolService` → `QuotaExceeded`/`RateLimited`/`Network`/`Timeout` | A fixed "text checking" message from `proofreadingerrortext`; the checked text is never in it |
 | External selection changed or cannot be pasted | `AppController` before `sendPasteShortcut()` | The corrected text is copied to the clipboard with a fixed message; the target text is unchanged |
+| Replace target is Herdr Desktop (Windows) | `AppController` before `sendPasteShortcut()` | The translation or corrected text is copied to the clipboard with a fixed message; nothing is pasted into the terminal |
 
 C++ exceptions are not used for flow control: errors are passed in `TranslationResult`.
 

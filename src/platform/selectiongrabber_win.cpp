@@ -1,5 +1,6 @@
 #include "platform/selectiongrabber.h"
 #include "platform/selectioncopy_win.h"
+#include "platform/windowactivation.h"
 
 #include <QClipboard>
 #include <QGuiApplication>
@@ -73,23 +74,6 @@ void releaseModifiers()
         if (isKeyDown(key))
             sendKey(key, true);
     }
-}
-
-bool isHerdrWindow(HWND window)
-{
-    DWORD processId = 0;
-    if (!GetWindowThreadProcessId(window, &processId))
-        return false;
-
-    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
-    if (!process)
-        return false;
-
-    wchar_t imagePath[32768]; // Win32 extended-length path, including the terminator.
-    DWORD length = DWORD(sizeof(imagePath) / sizeof(imagePath[0]));
-    const BOOL found = QueryFullProcessImageNameW(process, 0, imagePath, &length);
-    CloseHandle(process);
-    return found && SelectionCopy::isHerdrDesktop(QStringView(imagePath, length));
 }
 
 std::unique_ptr<QMimeData> snapshotClipboard()
@@ -241,7 +225,8 @@ void SelectionGrabber::startCopy()
         m_snapshot = snapshotClipboard();
 
     const HWND window = GetForegroundWindow();
-    auto keys = SelectionCopy::copyKeys(m_herdrCopyWithShift && isHerdrWindow(window));
+    const bool herdr = Platform::isHerdrWindow(reinterpret_cast<quintptr>(window));
+    auto keys = SelectionCopy::copyKeys(m_herdrCopyWithShift && herdr);
     m_sequenceNumber = GetClipboardSequenceNumber();
     if (!window || GetForegroundWindow() != window) {
         finish(QString());

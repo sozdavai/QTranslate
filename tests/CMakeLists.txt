@@ -119,6 +119,8 @@ if(WIN32)
     qtranslate_add_test(tst_selectioncopy_win
         ${PROJECT_SOURCE_DIR}/src/platform/selectiongrabber.h
         ${PROJECT_SOURCE_DIR}/src/platform/selectiongrabber_win.cpp
+        ${PROJECT_SOURCE_DIR}/src/platform/windowactivation.h
+        ${PROJECT_SOURCE_DIR}/src/platform/windowactivation_win.cpp
     )
     target_link_libraries(tst_selectioncopy_win PRIVATE user32)
 

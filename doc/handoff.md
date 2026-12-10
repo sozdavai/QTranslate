@@ -6,8 +6,15 @@ Windows selection capture now uses Ctrl+Shift+C when the foreground window belon
 `herdr-app.exe`, the executable named by [Herdr's Windows installer](https://github.com/herdrdev/herdr-app/blob/master/distribution/install.ps1).
 The `app/herdrCopyWithShift` setting defaults to true. The local changes include Windows key
 sequence and process-name tests plus a settings round-trip check. `git diff --check` passed.
-CMake, Ninja and Qt 6 were unavailable in the Linux workspace. Windows builds, automated tests,
-and live Herdr selection capture remain to be verified.
+CMake, Ninja and Qt 6 were unavailable in the Linux workspace.
+
+A Windows test in Herdr with Claude Code confirmed capture with a fresh selection, but the paste
+was appended after the original: Herdr's selection is a terminal highlight the program cannot see,
+and Herdr clears it after Ctrl+Shift+C. Translate-and-replace and both proofreading replace
+actions now leave the result on the clipboard with a message when the target is Herdr
+(`Platform::isHerdrWindow()`, shared with the grabber). New UI strings are not in the `.ts` files
+yet (run `lupdate`). Windows build, tests and a Herdr retest remain to be verified. Known issue:
+with no Herdr selection, Ctrl+Shift+C is passed to the program and may act as an interrupt.
 
 Date: 2026-11-16. Repository: `/home/parsee/sync/mine/QTranslate`, branch `main`.
 

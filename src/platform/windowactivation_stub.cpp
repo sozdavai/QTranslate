@@ -21,6 +21,11 @@ bool isForegroundWindow(quintptr)
     return false;
 }
 
+bool isHerdrWindow(quintptr)
+{
+    return false;
+}
+
 bool sendPasteShortcut()
 {
     return false;

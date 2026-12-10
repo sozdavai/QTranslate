@@ -31,7 +31,11 @@ The active roadmap is this file. The detailed Russian history of the old flat pl
 
 Windows selection capture uses Ctrl+Shift+C for Herdr Desktop (`herdr-app.exe`) and Ctrl+C by
 default. The Herdr override can be disabled with `app/herdrCopyWithShift`. A Windows 11 test in
-Herdr with both Codex CLI and Claude Code is pending.
+Herdr with Claude Code confirmed capture and translation with a fresh selection; a paste was
+appended next to the original instead of replacing it, so replace actions in Herdr now leave the
+result on the clipboard. A retest of the clipboard behaviour in Codex CLI and Claude Code is
+pending. Known issue: with nothing selected in Herdr, Ctrl+Shift+C reaches the program and may act
+as an interrupt.
 
 The old flat plan completed stages 1-12 and delivered releases 0.9.0, 0.9.1, 0.10.0, and 0.11.0. It covers the application skeleton, the translation core and Google Translate, global hotkeys and selection capture, the popup and main-window scenarios, settings and autostart, DeepL and Google Cloud, proxies, release polish, in-place replacement, the installer and CI, and localisation into 15 UI languages. After 0.11.0 the project also added fullscreen hotkey pause behaviour and the QTranslate branding.
 

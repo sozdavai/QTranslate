@@ -1,4 +1,5 @@
 #include "platform/windowactivation.h"
+#include "platform/selectioncopy_win.h"
 
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -63,6 +64,24 @@ bool isForegroundWindow(quintptr window)
 {
     return window != 0
         && GetForegroundWindow() == reinterpret_cast<HWND>(window);
+}
+
+bool isHerdrWindow(quintptr handle)
+{
+    const HWND window = reinterpret_cast<HWND>(handle);
+    DWORD processId = 0;
+    if (!window || !GetWindowThreadProcessId(window, &processId))
+        return false;
+
+    const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, processId);
+    if (!process)
+        return false;
+
+    wchar_t imagePath[32768]; // Win32 extended-length path, including the terminator.
+    DWORD length = DWORD(sizeof(imagePath) / sizeof(imagePath[0]));
+    const BOOL found = QueryFullProcessImageNameW(process, 0, imagePath, &length);
+    CloseHandle(process);
+    return found && SelectionCopy::isHerdrDesktop(QStringView(imagePath, length));
 }
 
 bool sendPasteShortcut()

@@ -298,6 +298,9 @@ security policy's approval. To revoke it, run
 - On Windows, selection capture sends `Ctrl+C` by default and `Ctrl+Shift+C` when Herdr Desktop
   (`herdr-app.exe`) is in the foreground. To disable the Herdr override, exit QTranslate, set
   `herdrCopyWithShift=false` under `[app]` in `qtranslate.ini`, then restart QTranslate.
+  In Herdr, translate-and-replace and text-checking replacement put the result on the clipboard
+  instead of pasting it: a terminal program cannot see Herdr's selection, so a paste would be added
+  next to the original text instead of replacing it.
   The captured selection may appear in Windows clipboard history (`Win+V`) even when clipboard
   restoration is enabled.
 - The installer is not code-signed yet.

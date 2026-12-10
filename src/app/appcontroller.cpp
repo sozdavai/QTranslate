@@ -1157,6 +1157,16 @@ void AppController::translateSelectionInPlace()
                 return;
             }
 
+            if (Platform::isHerdrWindow(m_inPlaceTarget)) {
+                // A paste would land at the program's cursor next to the
+                // original instead of replacing it (see Platform::isHerdrWindow).
+                QGuiApplication::clipboard()->setText(result.translatedText);
+                showInPlaceMessage(tr("The selected text cannot be replaced in a terminal; "
+                                      "the translation is on the clipboard."));
+                finishInPlaceCommand();
+                return;
+            }
+
             pasteText(result.translatedText);
             finishInPlaceCommand();
         });
@@ -1332,6 +1342,13 @@ void AppController::proofreadSelectionAndReplace()
                                            "copied to the clipboard."));
                 return;
             }
+            if (Platform::isHerdrWindow(target)) {
+                // A paste would land next to the original instead of replacing it.
+                QGuiApplication::clipboard()->setText(corrected);
+                showProofreadingMessage(tr("The selected text cannot be replaced in a terminal; "
+                                           "the corrected text is on the clipboard."));
+                return;
+            }
 
             pasteText(corrected);
         });
@@ -1367,6 +1384,13 @@ ProofreadingPopupWindow *AppController::ensureProofreadingPopup()
             QGuiApplication::clipboard()->setText(corrected);
             showProofreadingMessage(tr("The active window changed; the corrected text was "
                                        "copied to the clipboard."));
+            return;
+        }
+        if (Platform::isHerdrWindow(target)) {
+            // A paste would land next to the original instead of replacing it.
+            QGuiApplication::clipboard()->setText(corrected);
+            showProofreadingMessage(tr("The selected text cannot be replaced in a terminal; "
+                                       "the corrected text is on the clipboard."));
             return;
         }
 

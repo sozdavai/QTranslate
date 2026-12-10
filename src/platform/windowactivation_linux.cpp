@@ -237,6 +237,11 @@ bool isForegroundWindow(quintptr window)
     return window != 0 && foregroundWindow() == window;
 }
 
+bool isHerdrWindow(quintptr)
+{
+    return false;
+}
+
 bool sendPasteShortcut()
 {
     if (!ensureDisplay())

@@ -25,6 +25,13 @@ bool isFullscreenForegroundWindow();
 // translation, so a delayed answer cannot be inserted into another program.
 bool isForegroundWindow(quintptr window);
 
+// True if `window` belongs to Herdr Desktop (Windows: herdr-app.exe). Its
+// selection is a terminal highlight the program behind it cannot see, so a
+// paste is inserted at the program's cursor instead of replacing the
+// selection; the replace actions leave their result on the clipboard instead.
+// Always false outside Windows.
+bool isHerdrWindow(quintptr window);
+
 // Sends Ctrl+V to the foreground window (Windows: SendInput; X11: XTest).
 // False if the input could not be synthesized; always false on Wayland.
 bool sendPasteShortcut();
